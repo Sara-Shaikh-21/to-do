@@ -141,4 +141,83 @@ todoForm.addEventListener("submit", async function (event) {
         const response = await fetch(API_URL, {
             method: "POST",
             headers: {
-                
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(newTodo)
+        });
+
+        if (!response.ok) {
+            throw new Error("Failed to add todo");
+        }
+
+        todoForm.reset();
+
+        // Fetch updated list
+        await fetchTodos();
+
+    } catch (error) {
+        console.error("Error adding todo:", error);
+        alert("Unable to add task.");
+    }
+});
+
+// PUT: Mark a todo as completed
+async function markAsDone(todo) {
+
+    const updatedTodo = {
+        name: todo.name,
+        description: todo.description,
+        isDone: true
+    };
+
+    try {
+
+        const response = await fetch(`${API_URL}/${todo.id}`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(updatedTodo)
+        });
+
+        if (!response.ok) {
+            throw new Error("Failed to update todo");
+        }
+
+        await fetchTodos();
+
+    } catch (error) {
+        console.error("Error updating todo:", error);
+        alert("Unable to mark task as completed.");
+    }
+}
+
+// DELETE: Delete a todo
+async function deleteTodo(id) {
+
+    const confirmDelete = confirm("Are you sure you want to delete this task?");
+
+    if (!confirmDelete) {
+        return;
+    }
+
+    try {
+
+        const response = await fetch(`${API_URL}/${id}`, {
+            method: "DELETE"
+        });
+
+        if (!response.ok) {
+            throw new Error("Failed to delete todo");
+        }
+
+        await fetchTodos();
+
+    } catch (error) {
+        console.error("Error deleting todo:", error);
+        alert("Unable to delete task.");
+    }
+}
+
+// Load todos when the page opens
+fetchTodos();
